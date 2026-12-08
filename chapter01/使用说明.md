@@ -3,7 +3,7 @@
 教材用于奇点课堂。连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。HTML作品由课堂直接展示，学生不需要启动服务。
 
 - [章节Notebook](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb)
-- [规则版小智HTML](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html)
+- [规则版小智HTML](https://chengqian212.github.io/ai-npc-textbook/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html)
 - [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
 - [本章全部素材](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)
 
