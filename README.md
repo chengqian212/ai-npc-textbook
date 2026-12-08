@@ -1,0 +1,26 @@
+# 中学AI通识课程 · 小智NPC
+
+这门课以溪桥镇村民小智贯穿八个项目，面向初中生，通过问路、任务与闲聊观察不同方法怎样处理一句话。
+
+教材用于奇点课堂。连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。配套HTML作品由课堂直接展示，学生不需要准备本地环境或启动服务。
+
+## 当前教材
+
+[第1章 台词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb) · [完整HTML作品](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
+
+第一章的四个代码格展示关键词判断、规则顺序、模板片段和默认回应。所有代码均可独立运行，学生不需要填写或修改程序。
+
+[chapter01目录](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)包含本章Notebook、HTML、图片、小镇设定、教学方案和参考材料。Notebook中的图片和作品入口统一使用本仓库链接。
+
+## 后续项目
+
+1. 台词NPC，关键词与模板（已制作）
+2. 关键词NPC，词语权重（大纲）
+3. 会学习的NPC，情绪分类（大纲）
+4. 懂近义词的NPC，向量匹配（选做，大纲）
+5. 会听会说的NPC，语音输入输出（选做，大纲）
+6. 大模型NPC，人设与知识依据（大纲）
+7. 会办事的NPC，工具与状态（选做，大纲）
+8. NPC擂台，同题比较（大纲）
+
+后续章节完成后继续放入本仓库，当前不把大纲当作已完成教材。
