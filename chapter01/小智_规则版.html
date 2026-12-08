@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>溪桥镇 · 和村民小智聊一聊</title>
+  <style>/* ── ELIZA Chatbot — Styles ──────────────────────────────────────────── */
+
+:root {
+  --bg-gradient-start: #0f0c29;
+  --bg-gradient-mid:   #302b63;
+  --bg-gradient-end:   #24243e;
+  --bubble-user:       #667eea;
+  --bubble-eliza:      rgba(255, 255, 255, 0.08);
+  --text-primary:      #e8e8f0;
+  --text-secondary:    #a0a0b8;
+  --accent:            #667eea;
+  --accent-hover:      #7b93f5;
+  --font-main:         'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont,
+                       'Segoe UI', Roboto, sans-serif;
+  --radius:            16px;
+  --radius-sm:         10px;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-main);
+  background: linear-gradient(135deg,
+    var(--bg-gradient-start),
+    var(--bg-gradient-mid),
+    var(--bg-gradient-end));
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 18px;
+  box-shadow: 0 4px 15px rgba(102,126,234,0.35);
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.btn-reset {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--font-main);
+  transition: all 0.2s;
+}
+
+.btn-reset:hover {
+  background: rgba(255,255,255,0.10);
+  color: var(--text-primary);
+}
+
+/* ── Chat area ────────────────────────────────────────────────────────── */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+.chat-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-area::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.10);
+  border-radius: 2px;
+}
+
+/* ── Messages ────────────────────────────────────────────────────────── */
+.message {
+  display: flex;
+  gap: 10px;
+  max-width: 85%;
+  animation: msgIn 0.3s ease-out;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.message.eliza .msg-avatar {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-size: 13px;
+}
+
+.message.user .msg-avatar {
+  background: rgba(255,255,255,0.12);
+  font-size: 13px;
+  order: 1;
+}
+
+.msg-bubble {
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  line-height: 1.55;
+  word-wrap: break-word;
+}
+
+.message.eliza .msg-bubble {
+  background: var(--bubble-eliza);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-bottom-left-radius: 4px;
+}
+
+.message.user .msg-bubble {
+  background: var(--bubble-user);
+  border-bottom-right-radius: 4px;
+  color: #fff;
+}
+
+.msg-time {
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+.message.eliza .msg-time { text-align: left; }
+.message.user .msg-time  { text-align: right; }
+
+/* ── Typing indicator ─────────────────────────────────────────────────── */
+.typing-indicator {
+  display: none;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 18px;
+  background: var(--bubble-eliza);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius);
+  border-bottom-left-radius: 4px;
+}
+
+.typing-indicator.active {
+  display: flex;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  animation: bounce 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: 0s; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1.0); opacity: 1; }
+}
+
+/* ── Input area ───────────────────────────────────────────────────────── */
+.input-area {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0 24px;
+  flex-shrink: 0;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-family: var(--font-main);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-area input::placeholder {
+  color: var(--text-secondary);
+}
+
+.input-area input:focus {
+  border-color: var(--accent);
+}
+
+.input-area button {
+  padding: 14px 24px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14.5px;
+  font-family: var(--font-main);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.input-area button:hover {
+  background: var(--accent-hover);
+}
+
+.input-area button:active {
+  transform: scale(0.97);
+}
+
+.input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Scroll to bottom ─────────────────────────────────────────────────── */
+.scroll-btn {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: var(--text-secondary);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.scroll-btn:hover {
+  background: rgba(255,255,255,0.15);
+  color: var(--text-primary);
+}
+
+.scroll-btn.visible {
+  display: flex;
+}
+
+/* ── Empty state ──────────────────────────────────────────────────────── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  color: var(--text-secondary);
+  padding: 40px 20px;
+}
+
+.empty-state .icon {
+  font-size: 56px;
+  opacity: 0.3;
+}
+
+.empty-state h2 {
+  font-size: 22px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.empty-state p {
+  font-size: 14px;
+  max-width: 340px;
+  line-height: 1.6;
+}
+
+.empty-state .suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .app-container {
+    padding: 0 12px;
+  }
+
+  .message {
+    max-width: 92%;
+  }
+
+  .msg-bubble {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  .input-area input {
+    font-size: 14px;
+    padding: 12px 14px;
+  }
+
+  .input-area button {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  .header h1 {
+    font-size: 16px;
+  }
+}
+/* 保留原聊天布局，教学依据默认折叠。 */
+.trace-panel{color:var(--text-secondary);font-size:12px;flex-shrink:0;border-top:1px solid rgba(255,255,255,.08);padding:8px 0;max-height:38vh;overflow:auto}.trace-panel summary{cursor:pointer}.trace-controls{display:flex;align-items:center;gap:12px;margin:10px 0}.trace-controls button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--text-primary);padding:5px 12px;border-radius:6px;cursor:pointer}.trace-controls button:disabled{opacity:.35;cursor:default}.trace-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 Consolas,"Microsoft YaHei",monospace;max-height:23vh;overflow:auto;margin-top:8px}.trace-code-active{display:inline-block;min-width:100%;background:#645230;color:#ffebaf}.trace-active{outline:2px solid #c8bdff;outline-offset:3px}.msg-bubble mark{background:#f4dc8e;color:#302c49;border-radius:3px}.welcome-text{font-size:13px!important}.input-area input{min-width:0}
+
+/* 同一紫色聊天页上的作品操作；规则编辑使用可关闭的对话框。 */
+.work-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 0 4px;flex-shrink:0}.work-toolbar label{font-size:12px;color:var(--text-secondary)}.work-toolbar select{flex:1;min-width:180px}.work-toolbar button,.compare-panel button,.design-actions button,.design-heading button{cursor:pointer;background:#5968c8;color:#fff;border:1px solid #8890c9;border-radius:7px;padding:7px 10px;font:13px var(--font-main)}.work-toolbar select,.compare-panel select,.compare-panel input,.design-actions input{background:#242240;color:var(--text-primary);border:1px solid #777099;border-radius:6px;padding:6px;min-width:0}.work-status{font-size:12px;line-height:1.5;color:#c0bed4;min-height:22px;flex-shrink:0}.compare-panel{font-size:12px;padding:5px 0 8px;color:#d0cede;flex-shrink:0;max-height:35vh;overflow:auto}.compare-panel summary{cursor:pointer;margin-bottom:7px}.compare-panel label{margin-right:5px}.compare-panel input{width:200px}#compareResult{display:flex;gap:8px;margin-top:8px}#compareResult article{flex:1;padding:10px;background:#ffffff0b;border:1px solid #ffffff22;border-radius:8px}#compareResult p{margin-top:6px;line-height:1.6}
+#designDialog{position:fixed;inset:0;margin:auto;width:min(940px,94vw);height:min(780px,90vh);color:var(--text-primary);background:#201c3a;border:1px solid #8981af;border-radius:15px;padding:20px;overflow:auto}#designDialog[open]{display:flex;flex-direction:column;gap:12px}#designDialog::backdrop{background:#090719bb}.design-heading{display:flex;justify-content:space-between;align-items:center}.design-heading h2{font-size:18px}#designDialog p{font-size:13px;line-height:1.6;color:#cbc7db}#designDialog label{font-size:13px}#ruleSource{flex:1;min-height:220px;resize:vertical;tab-size:4;background:#100e20;color:#ebe7ff;border:1px solid #787092;border-radius:8px;font:14px/1.7 Consolas,'Microsoft YaHei',monospace;padding:12px;white-space:pre;overflow:auto}.design-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.design-actions input{flex:1;min-width:130px}button:disabled{opacity:.45;cursor:wait!important}.chat-area{min-height:70px}@media(max-width:600px){.work-toolbar{gap:5px}.work-toolbar button{font-size:12px;padding:6px}.compare-panel input{width:100%;margin:5px 0}#compareResult{display:block}.design-actions{gap:6px}}
+#kernelSelect:disabled{opacity:.5;color:#aaa5bc;cursor:not-allowed;background:#252238}
+
+/* 第1章仅添加表单与接话依据，沿用原界面。 */
+.toolbar-link{background:#5968c8;color:#fff;border:1px solid #8890c9;border-radius:7px;padding:7px 10px;font-size:13px;text-decoration:none}
+#ruleCards{display:flex;flex-direction:column;gap:12px}.rule-card{padding:14px;background:#ffffff08;border:1px solid #ffffff25;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rule-card .full{grid-column:1/-1}.rule-card label{display:flex;flex-direction:column;gap:5px}.rule-card input,.rule-card textarea,.rule-card select,#welcome,#defaultReply{width:100%;background:#151229;color:#eee;border:1px solid #787092;border-radius:6px;padding:9px;font:14px var(--font-main)}.rule-card textarea{min-height:65px;resize:vertical}.rule-buttons{display:flex;gap:8px;flex-wrap:wrap}.rule-buttons button,#addRule{background:#343050;color:#eee;border:1px solid #787092;border-radius:6px;padding:7px;cursor:pointer}#designDialog{height:min(900px,92vh)}#designDialog p{flex-shrink:0}.trace-content{line-height:1.7;padding:10px 0;overflow-wrap:anywhere}.trace-content p{margin-bottom:8px}.trace-content ul{padding-left:22px}.header-subtitle{overflow-wrap:anywhere}.work-toolbar select{max-width:100%}.chat-area{min-height:100px}.trace-panel{max-height:32vh}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #cabfff;outline-offset:3px}.error-text{color:#ffc6bf!important}.msg-bubble{white-space:pre-wrap;overflow-wrap:anywhere}.work-status{overflow-wrap:anywhere}#workName{min-width:100px}@media(max-width:600px){.rule-card{grid-template-columns:1fr}.empty-state{padding:16px 8px}.header{padding-top:12px}.header-subtitle{max-width:220px}.toolbar-link{font-size:12px;padding:6px}.input-area{padding-bottom:12px}#designDialog{padding:12px}.trace-panel{max-height:26vh}}
+</style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ── Header ────────────────────────────────────────────────── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="avatar">🧑‍🌾</div>
+        <div>
+          <h1>小智</h1>
+          <div class="header-subtitle">溪桥镇村民 · 游戏 NPC · 本章草稿</div>
+        </div>
+      </div>
+      <button class="btn-reset" id="btnReset" title="清空当前对话，重新和小智打招呼">
+        ↻ 重新对话
+      </button>
+    </header>
+
+    <div class="work-toolbar">
+      <label for="workSelect">作品版本</label><select id="workSelect" aria-label="本章作品版本"></select>
+      <button id="designBtn" type="button">设计规则</button>
+      <a class="toolbar-link" href="#" data-export="work" download>导出作品</a>
+      <a class="toolbar-link" href="#" data-export="transcript" download>导出对话</a>
+      <button id="importBtn" type="button">导入作品</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="workStatus" class="work-status" role="status">正在读取本课作品……</p>
+
+    <!-- ── Chat area ─────────────────────────────────────────────── -->
+    <div class="chat-area" id="chatArea">
+      <!-- Empty state (shown before first message) -->
+      <div class="empty-state" id="emptyState">
+        <div class="icon">🏡</div>
+        <h2>你来到了溪桥镇</h2>
+        <p>
+          你是第一次来到溪桥镇的玩家，现在站在中央广场。
+          眼前这位村民叫小智，是游戏中的 NPC。
+          你可以向他问路，打听旅馆和小镇任务，也可以聊聊路上的见闻。
+        </p>
+        <p class="welcome-text">你好，我是小智，溪桥镇的村民。你想去哪里？</p>
+        <div class="suggestion-chips">
+          <span class="chip" data-text="铁匠铺在哪里？">🛠️ 铁匠铺在哪里？</span>
+          <span class="chip" data-text="哪里可以住一晚？">🏠 哪里可以住一晚？</span>
+          <span class="chip" data-text="我想找一份任务。">📜 我想找一份任务</span>
+          <span class="chip" data-text="你好，小智！">👋 你好，小智！</span>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator" id="typingIndicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- ── Scroll-to-bottom button ───────────────────────────────── -->
+    <button class="scroll-btn" id="scrollBtn" title="回到最新消息" aria-label="回到最新消息">↓</button>
+
+    <details class="trace-panel" id="tracePanel">
+      <summary>看看这句话怎样变成回复</summary>
+      <div id="traceText" class="trace-content">先猜测小智用了什么规则，再展开核对。</div>
+    </details>
+
+    <!-- ── Input area ────────────────────────────────────────────── -->
+    <div class="input-area">
+      <input
+        type="text"
+        id="userInput"
+        placeholder="对小智说：请问铁匠铺怎么走？"
+        aria-label="对小智说一句话"
+        autofocus
+      >
+      <button id="sendBtn" disabled>发送</button>
+    </div>
+  </div>
+
+  <dialog id="designDialog" aria-labelledby="designTitle">
+    <div class="design-heading"><h2 id="designTitle">设计我的台词规则</h2><button id="closeDesign" type="button">关闭</button></div>
+    <p>规则从上到下选择。多个关键词用逗号分开，任意一个出现即可命中。修改已保存版本时，会另存到草稿。</p>
+    <label for="welcome">欢迎语</label><input id="welcome" maxlength="300">
+    <label for="defaultReply">默认回应</label><input id="defaultReply" maxlength="500">
+    <div id="ruleCards"></div>
+    <button id="addRule" type="button">增加一条规则</button>
+    <p>片段模板中的 %1 会换成命中词后面的文字。空片段会得到追问；本章不做人称转换。</p>
+    <div class="design-actions"><button id="applyRules" type="button">应用到草稿并试聊</button><label for="workName">作品名称</label><input id="workName" value="我的台词小智" maxlength="60"><button id="saveWork" type="button">保存本章作品</button></div>
+    <p id="designStatus" role="status">表单修改后，请应用或保存。关闭窗口不会自动保存。</p>
+  </dialog>
+  <script id="npcEngine">
+const CLASSROOM_INITIAL = {"town": "溪桥镇", "npc_name": "小智", "welcome": "你好，我是小智，溪桥镇的村民。你想去哪里？", "default_reply": "这个问题我还接不上，你能再说具体一点吗？", "rules": [{"id": "smith", "name": "铁匠铺问路", "kind": "fixed", "keywords": ["铁匠铺", "铁匠店", "打造装备", "修理装备"], "reply": "从中央广场向东走，过石桥就是铁匠铺。"}, {"id": "inn", "name": "旅馆问路", "kind": "fixed", "keywords": ["旅馆", "住一晚", "住宿"], "reply": "从中央广场向西走，蓝色屋顶的房子就是旅馆。"}, {"id": "task", "name": "打听任务", "kind": "fixed", "keywords": ["任务", "差事"], "reply": "去中央广场的公告栏查看送信任务，再把信送到铁匠铺。先到公告栏领取信件。"}, {"id": "happy", "name": "开心时接话", "kind": "fixed", "keywords": ["开心", "高兴"], "reply": "听起来今天发生了好事，愿意和我分享吗？"}, {"id": "plan", "name": "打算做什么", "kind": "template", "keywords": ["我打算"], "reply": "你为什么打算%1？"}, {"id": "hello", "name": "打招呼", "kind": "fixed", "keywords": ["你好"], "reply": "你好，欢迎来到溪桥镇！"}]};
+/* 单文件课堂作品的真实规则与存储。与Python规则法逐例核对。 */
+const classroomKernel = 'chapter1-rules-v2';
+const classroomKey = 'singularity-xiaozhi-chapter1-v2';
+const cloneConfig = x => JSON.parse(JSON.stringify(x));
+let canPersist = true;
+
+function checkedText(value, label, limit) {
+  if (typeof value !== 'string' || !value.trim() || value.length > limit) throw new Error(label + '请填写1至' + limit + '个字。');
+  return value.trim();
+}
+
+function checkedConfig(value) {
+  if (!value || Array.isArray(value) || value.town !== '溪桥镇' || value.npc_name !== '小智') throw new Error('请选择溪桥镇小智的表单版作品。');
+  const config = {town:'溪桥镇', npc_name:'小智', welcome:checkedText(value.welcome,'欢迎语',300), default_reply:checkedText(value.default_reply,'默认回应',500), rules:[]};
+  if (!Array.isArray(value.rules) || value.rules.length < 1 || value.rules.length > 20) throw new Error('请保留1至20条规则。');
+  const ids = new Set();
+  for (const rule of value.rules) {
+    if (!rule || !['fixed','template'].includes(rule.kind)) throw new Error('请选择固定台词或片段模板。');
+    const id = checkedText(rule.id,'规则标识',60);
+    if (ids.has(id)) throw new Error('规则标识不能重复。');
+    ids.add(id);
+    if (!Array.isArray(rule.keywords) || !rule.keywords.length || rule.keywords.length > 12) throw new Error('每条规则请填写1至12个关键词。');
+    const words = rule.keywords.map(x=>checkedText(x,'关键词',50));
+    if (new Set(words).size !== words.length) throw new Error('同一条规则的关键词不要重复。');
+    const reply = checkedText(rule.reply,'回复',500);
+    if (rule.kind === 'template' && !reply.includes('%1')) throw new Error('片段模板需要保留 %1，程序会把提取的文字填在这里。');
+    config.rules.push({id, name:checkedText(rule.name,'规则名称',40), kind:rule.kind, keywords:words, reply});
+  }
+  return config;
+}
+
+function checkedDocument(value) {
+  if (!value || value.format !== 'xiaozhi-rules' || value.version !== 2 || value.kernel !== classroomKernel) throw new Error('请选择第1章表单版导出的作品文件。');
+  if (!Array.isArray(value.snapshots) || value.snapshots.length > 100) throw new Error('保存版本格式不正确或超过100个。');
+  const ids = new Set();
+  const snapshots = value.snapshots.map(s=>{
+    if (!s || ids.has(s.id)) throw new Error('保存版本格式不正确。');
+    const id = checkedText(s.id,'版本标识',60); ids.add(id);
+    return {id,name:checkedText(s.name,'作品名称',60),created:checkedText(s.created,'保存时间',60),config:checkedConfig(s.config)};
+  });
+  return {format:'xiaozhi-rules',version:2,kernel:classroomKernel,draft:checkedConfig(value.draft),snapshots};
+}
+
+function configNumber(config) {
+  // 仅作配置识别，不用作密码或安全校验。
+  let value = 2166136261;
+  for (const character of JSON.stringify(config)) value = Math.imul(value ^ character.codePointAt(0),16777619);
+  return 'web-' + (value >>> 0).toString(16).padStart(8,'0');
+}
+
+function classroomReply(message, value) {
+  message = checkedText(message,'输入',2000);
+  const config = checkedConfig(value);
+  const candidates = [];
+  config.rules.forEach((rule,index)=>{
+    const keywords = rule.keywords.filter(word=>message.includes(word));
+    if (keywords.length) candidates.push({position:index+1,id:rule.id,name:rule.name,keywords,kind:rule.kind,reply:rule.reply});
+  });
+  const selected = candidates[0] || null;
+  let fragment = null, response;
+  if (!selected) response = config.default_reply;
+  else if (selected.kind === 'fixed') response = selected.reply;
+  else {
+    const trigger = selected.keywords[0];
+    fragment = message.slice(message.indexOf(trigger)+trigger.length).replace(/^[ ，。！？!?；;\t\n]+|[ ，。！？!?；;\t\n]+$/g,'');
+    response = fragment ? selected.reply.split('%1').join(fragment) : '你打算做什么？可以再说具体一点。';
+  }
+  return {response,trace:{input:message,kernel:classroomKernel,revision:configNumber(config),candidates,selected,fragment,default:!selected,response}};
+}
+
+let classroomDocument = {format:'xiaozhi-rules',version:2,kernel:classroomKernel,draft:cloneConfig(CLASSROOM_INITIAL),snapshots:[]};
+try {
+  const saved = localStorage.getItem(classroomKey);
+  if (saved) classroomDocument = checkedDocument(JSON.parse(saved));
+} catch { canPersist = false; }
+let classroomSelection = 'draft';
+let classroomTurns = [];
+
+function selectedConfig() {
+  if (classroomSelection === 'draft') return {name:'本章草稿',config:cloneConfig(classroomDocument.draft)};
+  const item = classroomDocument.snapshots.find(s=>s.id === classroomSelection);
+  if (!item) throw new Error('找不到这个作品版本，请重新选择。');
+  return {name:item.name,config:cloneConfig(item.config)};
+}
+
+function classroomState() {
+  const item = selectedConfig();
+  return {selection:classroomSelection,label:item.name,config:item.config,revision:configNumber(item.config),kernel:classroomKernel,
+    catalog:[{id:'draft',name:'本章草稿'},...classroomDocument.snapshots.map(s=>({id:s.id,name:s.name}))],turns:cloneConfig(classroomTurns)};
+}
+
+function commitClassroom(next) {
+  try { localStorage.setItem(classroomKey,JSON.stringify(next)); }
+  catch { canPersist = false; }
+  classroomDocument = next;
+}
+
+function newClassroomId() {
+  return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'work-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+async function localApi(path, data = {}) {
+  if (path === 'state') return classroomState();
+  if (path === 'chat') {
+    if (classroomTurns.length >= 200) throw new Error('请先导出当前对话，再重新对话。');
+    const item = selectedConfig();
+    const message = checkedText(data.message,'输入',2000);
+    const turn = {input:message,...classroomReply(message,item.config),selection:classroomSelection,label:item.name,config:item.config,created:new Date().toISOString()};
+    classroomTurns.push(turn); return cloneConfig(turn);
+  }
+  if (path === 'reset') { classroomTurns=[]; return classroomState(); }
+  if (path === 'select') {
+    const wanted = checkedText(data.selection,'版本',60);
+    if (wanted !== 'draft' && !classroomDocument.snapshots.some(s=>s.id === wanted)) throw new Error('找不到这个版本。');
+    classroomSelection=wanted; classroomTurns=[]; return classroomState();
+  }
+  if (path === 'apply' || path === 'save') {
+    const config = checkedConfig(data.config);
+    const name = path === 'save' ? checkedText(data.name,'作品名称',60) : null;
+    if (name && classroomDocument.snapshots.length >= 100) throw new Error('已保存100个版本，请先导出作品。');
+    const next = cloneConfig(classroomDocument); next.draft=config;
+    let selection='draft';
+    if (name) { selection=newClassroomId(); next.snapshots.push({id:selection,name,created:new Date().toISOString(),config:cloneConfig(config)}); }
+    commitClassroom(next); classroomSelection=selection; classroomTurns=[]; return classroomState();
+  }
+  if (path === 'import') {
+    const imported = checkedDocument(data);
+    if (classroomDocument.snapshots.length + imported.snapshots.length + 1 > 100) throw new Error('导入后超过100个版本。');
+    const next=cloneConfig(classroomDocument);
+    let selection;
+    for (const item of [...imported.snapshots,{name:'导入的草稿',config:imported.draft}]) {
+      selection=newClassroomId(); next.snapshots.push({id:selection,name:item.name,created:new Date().toISOString(),config:cloneConfig(item.config)});
+    }
+    commitClassroom(next); classroomSelection=selection; classroomTurns=[]; return classroomState();
+  }
+  throw new Error('未找到这项本章操作。');
+}
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let state = null, editing = null, busy = false, dirty = false;
+const copy = value => JSON.parse(JSON.stringify(value));
+
+async function api(path, data) { return localApi(path, data); }
+
+function status(message, error = false) {
+  $('workStatus').textContent = message + (canPersist ? '' : ' 当前环境未开放本地存储，请导出作品保留修改。');
+  $('workStatus').classList.toggle('error-text', error);
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const id of ['sendBtn', 'userInput', 'btnReset', 'workSelect', 'designBtn', 'importBtn', 'applyRules', 'saveWork', 'closeDesign', 'addRule']) {
+    $(id).disabled = value || !state;
+  }
+}
+
+async function action(task) {
+  if (busy) return;
+  setBusy(true);
+  try { await task(); }
+  catch (error) {
+    status(error.message, true);
+    if ($('designDialog').open) {
+      $('designStatus').textContent = error.message;
+      $('designStatus').classList.add('error-text');
+    }
+  } finally { setBusy(false); }
+}
+
+function addMessage(role, text, label) {
+  $('emptyState').style.display = 'none';
+  const row = document.createElement('div');
+  row.className = 'message ' + role;
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = role === 'user' ? '👤' : '🧑‍🌾';
+  const content = document.createElement('div');
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.textContent = text;
+  const info = document.createElement('div');
+  info.className = 'msg-time';
+  info.textContent = label || (role === 'user' ? '你' : '小智');
+  content.append(bubble, info);
+  row.append(avatar, content);
+  $('chatArea').insertBefore(row, $('typingIndicator'));
+  $('chatArea').scrollTop = $('chatArea').scrollHeight;
+}
+
+function traceView(trace) {
+  const host = $('traceText');
+  host.replaceChildren();
+  if (!trace) {
+    host.textContent = '先猜测小智用了什么规则，再展开核对。';
+    return;
+  }
+  function paragraph(content) {
+    const p = document.createElement('p'); p.textContent = content; host.append(p);
+  }
+  paragraph('输入：' + trace.input);
+  if (trace.candidates.length) {
+    paragraph('命中的候选规则（按配置顺序）：');
+    const list = document.createElement('ul');
+    for (const candidate of trace.candidates) {
+      const item = document.createElement('li');
+      item.textContent = candidate.position + '. ' + candidate.name + '，命中“' + candidate.keywords.join('”“') + '”';
+      list.append(item);
+    }
+    host.append(list);
+    paragraph('选择第一个候选“' + trace.selected.name + '”。词在句子里出现的先后不决定规则顺序。');
+    if (trace.selected.kind === 'template') {
+      paragraph('模板：' + trace.selected.reply);
+      paragraph('提取片段：' + (trace.fragment || '（空，所以追问具体打算）'));
+    } else paragraph('使用预先写好的固定台词。');
+  } else paragraph('没有命中任何规则，使用默认回应。');
+  paragraph('实际回复：' + trace.response);
+  paragraph('配置编号 ' + trace.revision + '。是否解决需求，还要对照玩家问题与小镇设定。');
+}
+
+function renderState(next, note) {
+  state = next;
+  $('workSelect').replaceChildren();
+  for (const entry of state.catalog) {
+    const option = document.createElement('option');
+    option.value = entry.id; option.textContent = entry.name; $('workSelect').append(option);
+  }
+  $('workSelect').value = state.selection;
+  document.querySelector('.header-subtitle').textContent = '溪桥镇村民 · 第1章台词规则 · ' + state.label;
+  document.querySelector('.welcome-text').textContent = state.config.welcome;
+  document.querySelectorAll('.message').forEach(e => e.remove());
+  $('emptyState').style.display = 'flex';
+  for (const turn of state.turns) {
+    addMessage('user', turn.input);
+    addMessage('eliza', turn.response, '小智 · ' + turn.label);
+  }
+  traceView(state.turns.length ? state.turns[state.turns.length - 1].trace : null);
+  status(note || '当前为“' + state.label + '”。改规则用表单；保留原话请导出对话。');
+}
+
+function renderRules() {
+  $('ruleCards').replaceChildren();
+  editing.rules.forEach((rule, index) => {
+    const card = document.createElement('section');
+    card.className = 'rule-card';
+    const title = document.createElement('strong'); title.className = 'full';
+    title.textContent = '规则 ' + (index + 1); card.append(title);
+    function field(label, key, kind = 'input') {
+      const wrap = document.createElement('label');
+      wrap.textContent = label;
+      const input = document.createElement(kind);
+      if (key === 'kind') {
+        for (const [value, name] of [['fixed', '固定台词'], ['template', '片段模板']]) {
+          const option = document.createElement('option'); option.value = value; option.textContent = name; input.append(option);
+        }
+      }
+      input.value = key === 'keywords' ? rule[key].join('，') : rule[key];
+      input.setAttribute('aria-label', '规则' + (index + 1) + ' ' + label);
+      if (kind !== 'select') input.maxLength = key === 'name' ? 40 : key === 'keywords' ? 650 : 500;
+      input.addEventListener('input', () => {
+        dirty = true;
+        rule[key] = key === 'keywords' ? input.value.split(/[,，、\n]/).map(x => x.trim()).filter(Boolean) : input.value;
+        $('designStatus').textContent = '还有未保存的修改，请应用或保存。';
+      });
+      wrap.append(input);
+      if (key === 'reply' || key === 'keywords') wrap.className = 'full';
+      card.append(wrap);
+    }
+    field('名称', 'name'); field('类型', 'kind', 'select');
+    field('关键词（逗号分隔）', 'keywords'); field('回复或模板', 'reply', 'textarea');
+    const buttons = document.createElement('div'); buttons.className = 'rule-buttons full';
+    function button(label, task, disabled) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.setAttribute('aria-label', '规则' + (index + 1) + ' ' + label); b.disabled = disabled;
+      b.addEventListener('click', () => { dirty = true; task(); renderRules(); }); buttons.append(b);
+    }
+    button('上移', () => { [editing.rules[index - 1], editing.rules[index]] = [rule, editing.rules[index - 1]]; }, index === 0);
+    button('下移', () => { [editing.rules[index + 1], editing.rules[index]] = [rule, editing.rules[index + 1]]; }, index === editing.rules.length - 1);
+    button('移除', () => editing.rules.splice(index, 1), editing.rules.length === 1);
+    card.append(buttons); $('ruleCards').append(card);
+  });
+  $('addRule').disabled = editing.rules.length >= 20;
+}
+
+async function send() {
+  const message = $('userInput').value.trim();
+  if (!message || busy || !state) return;
+  await action(async () => {
+    const turn = await api('chat', {message});
+    $('userInput').value = '';
+    state.turns.push(turn);
+    addMessage('user', message); addMessage('eliza', turn.response, '小智 · ' + turn.label);
+    traceView(turn.trace); status('已收到回复，可以展开接话依据核对。');
+  });
+  $('userInput').focus();
+}
+
+$('sendBtn').addEventListener('click', send);
+$('userInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); send(); }
+});
+document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+  if (busy || !state) return;
+  $('userInput').value = chip.dataset.text; send();
+}));
+$('btnReset').addEventListener('click', () => action(async () => {
+  renderState(await api('reset', {}), '已清空本次对话。作品配置和已保存版本仍保留。');
+}));
+$('workSelect').addEventListener('change', () => action(async () => {
+  const previous = state.selection;
+  try { renderState(await api('select', {selection: $('workSelect').value})); }
+  catch (error) { $('workSelect').value = previous; throw error; }
+}));
+$('designBtn').addEventListener('click', () => {
+  editing = copy(state.config); dirty = false;
+  $('welcome').value = editing.welcome; $('defaultReply').value = editing.default_reply;
+  $('designStatus').textContent = '关闭窗口不会自动保存；已保存版本不会被改写。';
+  $('designStatus').classList.remove('error-text');
+  renderRules(); $('designDialog').showModal();
+});
+for (const [id, key] of [['welcome', 'welcome'], ['defaultReply', 'default_reply']]) {
+  $(id).addEventListener('input', () => { editing[key] = $(id).value; dirty = true; });
+}
+$('closeDesign').addEventListener('click', () => $('designDialog').close());
+$('designDialog').addEventListener('close', () => {
+  if (dirty) status('刚才的表单修改尚未保存，当前仍使用“' + state.label + '”。');
+});
+$('designDialog').addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+$('addRule').addEventListener('click', () => {
+  if (editing.rules.length >= 20) return;
+  editing.rules.push({id: newClassroomId(), name: '新规则', kind: 'fixed', keywords: ['新关键词'], reply: '请填写小智的台词。'});
+  dirty = true; renderRules(); $('ruleCards').lastElementChild.scrollIntoView({block: 'nearest'});
+});
+for (const [id, endpoint] of [['applyRules', 'apply'], ['saveWork', 'save']]) {
+  $(id).addEventListener('click', () => action(async () => {
+    const data = {config: editing};
+    if (endpoint === 'save') data.name = $('workName').value;
+    const next = await api(endpoint, data);
+    dirty = false; $('designDialog').close();
+    renderState(next, endpoint === 'save' ? '已保存“' + next.label + '”。可以重开版本或导出作品。' : '已应用到本章草稿。重新输入原句，比较配置前后的回复。');
+  }));
+}
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', () => action(async () => {
+  const file = $('importFile').files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2 * 1024 * 1024) throw new Error('请选择2MB以内的本章作品。');
+    let document;
+    try { document = JSON.parse(await file.text()); } catch { throw new Error('文件不是有效的JSON作品。'); }
+    renderState(await api('import', document), '已添加导入版本并打开导入的草稿，原有草稿和版本均保留。');
+  } finally { $('importFile').value = ''; }
+}));
+$('scrollBtn').addEventListener('click', () => $('chatArea').scrollTo({top: $('chatArea').scrollHeight, behavior: 'smooth'}));
+$('chatArea').addEventListener('scroll', () => {
+  const area = $('chatArea'); $('scrollBtn').classList.toggle('visible', area.scrollHeight - area.scrollTop - area.clientHeight > 60);
+});
+action(async () => renderState(await api('state')));
+
+document.querySelectorAll('[data-export]').forEach(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  const isWork = link.dataset.export === 'work';
+  const data = isWork ? classroomDocument : {format:'xiaozhi-dialogue',kernel:classroomKernel,turns:classroomTurns};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const download = document.createElement('a');
+  download.href = url; download.download = isWork ? 'xiaozhi-chapter1.npc.json' : 'xiaozhi-dialogue.json';
+  document.body.append(download); download.click(); download.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}));
+
+</script>
+</body>
+</html>
