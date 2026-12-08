@@ -6,7 +6,7 @@
 
 ## 当前教材
 
-[第1章 台词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb) · [完整HTML作品](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
+[第1章 台词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb) · [完整HTML作品](https://chengqian212.github.io/ai-npc-textbook/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
 
 第一章的四个代码格展示关键词判断、规则顺序、模板片段和默认回应。所有代码均可独立运行，学生不需要填写或修改程序。
 
