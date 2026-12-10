@@ -12,10 +12,14 @@
 
 [chapter01目录](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)包含本章Notebook、HTML、图片、小镇设定、教学方案和参考材料。Notebook中的图片和作品入口统一使用本仓库链接。
 
+[第2章 关键词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/%E7%AC%AC02%E7%AB%A0_%E5%85%B3%E9%94%AE%E8%AF%8DNPC.ipynb) · [双版本HTML作品](https://chengqian212.github.io/ai-npc-textbook/chapter02/%E5%B0%8F%E6%99%BA_%E5%85%B3%E9%94%AE%E8%AF%8D%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
+
+第二章承接第一章的多关键词问题，支持导入第一章作品并切换比较。正文提供代码结果阅读引导、阈值取舍实验及两张并列历史照片。
+
 ## 后续项目
 
 1. 台词NPC，关键词与模板（已制作）
-2. 关键词NPC，词语权重（大纲）
+2. 关键词NPC，词语权重（教材与作品）
 3. 会学习的NPC，情绪分类（大纲）
 4. 懂近义词的NPC，向量匹配（选做，大纲）
 5. 会听会说的NPC，语音输入输出（选做，大纲）
