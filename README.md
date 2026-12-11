@@ -16,11 +16,15 @@
 
 第二章承接第一章的多关键词问题，支持导入第一章作品并切换比较。正文提供代码结果阅读引导、阈值取舍实验及两张并列历史照片。
 
+[第3章 会学习的NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter03/%E7%AC%AC03%E7%AB%A0_%E4%BC%9A%E5%AD%A6%E4%B9%A0%E7%9A%84NPC.ipynb) · [双版本HTML作品](https://chengqian212.github.io/ai-npc-textbook/chapter03/%E5%B0%8F%E6%99%BA_%E6%83%85%E7%BB%AA%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter03/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
+
+第三章从标注例子中训练情绪分类网络，配有逐项图示、三个实验与读数说明。作品默认上一章关键词版，可切第三章同题比较，并补样本、训练和保存模型。
+
 ## 后续项目
 
 1. 台词NPC，关键词与模板（已制作）
 2. 关键词NPC，词语权重（教材与作品）
-3. 会学习的NPC，情绪分类（大纲）
+3. 会学习的NPC，情绪分类（教材与作品）
 4. 懂近义词的NPC，向量匹配（选做，大纲）
 5. 会听会说的NPC，语音输入输出（选做，大纲）
 6. 大模型NPC，人设与知识依据（大纲）
