@@ -1,10 +1,14 @@
-# 第1章使用说明
+# 第1章 台词NPC
 
-教材用于奇点课堂。连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。HTML作品由课堂直接展示，学生不需要启动服务。
+连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。
 
-- [章节Notebook](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb)
-- [规则版小智HTML](https://chengqian212.github.io/ai-npc-textbook/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html)
-- [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
-- [本章全部素材](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)
+| 文件夹 | 内容 |
+| --- | --- |
+| [Notebook](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb) | 本章唯一教材正文，含四个规则实验代码格 |
+| [NPC实验](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html) | 完整HTML作品、规则核心示例和小镇设定 |
+| [图片](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E5%9B%BE%E7%89%87%E6%9D%A5%E6%BA%90%E4%B8%8E%E8%AE%B8%E5%8F%AF.md) | 本章使用的六幅图片 |
+| [教学文档](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%AD%A6%E6%96%B9%E6%A1%88.md) | 教学方案、教师参考和使用说明 |
 
-Notebook的四个代码格直接展示规则判断、顺序对照、片段提取和默认回应，均可独立运行。图片使用GitHub原始文件链接，HTML为包含界面和规则的单文件作品，不依赖本地Flask服务。
+[GitHub课程仓库](https://github.com/chengqian212/ai-npc-textbook)提供教材与素材，Notebook中的图片使用GitHub链接。
+
+[打开规则版小智网页](https://chengqian212.github.io/ai-npc-textbook/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html)
