@@ -2,7 +2,7 @@ from pathlib import Path
 import json, io, contextlib, uuid, re
 
 here=Path(__file__).resolve().parent
-out=here.parent
+out=here.parent/'NPC实验'
 core=(out/'关键词核心.py').read_text(encoding='utf-8')
 config=json.loads((out/'问答库.json').read_text(encoding='utf-8'))
 cells=[]
@@ -13,7 +13,7 @@ def md(s):
 def code(s):cells.append(dict(cell_type='code',id=uuid.uuid4().hex[:8],metadata={},source=s.splitlines(True),execution_count=None,outputs=[]))
 md('''# 第2章 NPC分解实验材料
 
-本文件保留三个分解实验供复用，完整教材见[第2章正文](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/%E7%AC%AC02%E7%AB%A0_%E5%85%B3%E9%94%AE%E8%AF%8DNPC.ipynb)。三个实验解释同一个HTML作品的分词、加权匹配、选择与拒答。
+本文件保留三个分解实验供复用，完整教材见[第2章正文](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/Notebook/%E7%AC%AC02%E7%AB%A0_%E5%85%B3%E9%94%AE%E8%AF%8DNPC.ipynb)。三个实验解释同一个HTML作品的分词、加权匹配、选择与拒答。
 
 连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。不需要编写或修改代码。
 

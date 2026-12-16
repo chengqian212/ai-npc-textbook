@@ -8,7 +8,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[3]
 CH=ROOT/'教材/chapter03'
-LAB=CH
+LAB=CH/'NPC实验'
 MAINT=CH/'维护'
 
 def write_json(path,value):
@@ -42,7 +42,7 @@ for key,value in replacements.items():
     page=page.replace(key,value)
 # 第三章页面默认展示上一章的完整关键词作品，保留其导入与配置功能。
 # 只隔离存储、隐藏重复的章切换控件，并将上一章定位到其关键词版本。
-previous=(ROOT/'教材/chapter02/小智_关键词版.html').read_text(encoding='utf-8')
+previous=(ROOT/'教材/chapter02/NPC实验/小智_关键词版.html').read_text(encoding='utf-8')
 previous=previous.replace("'xiaozhi-chapter2-tfidf-v1'","'xiaozhi-chapter3-previous-tfidf-v1'")
 previous=previous.replace('singularity-xiaozhi-chapter2-revisit-v1','singularity-xiaozhi-chapter3-legacy-rules-v1')
 previous=previous.replace('回测第一版的同一句话，查看词语权重和候选分数。最高分也不保证回答了你的问题。','先输入着急与开心两句话，看看关键词版是否给出不同回应。')
@@ -98,7 +98,7 @@ md('''## 实验一 · 同一句情绪表达，为什么会改判
 这一步只解释参数怎样影响情绪判断；实验二才使用完整的字计数、多层网络和三类情绪。
 ''')
 name='10_情绪纠错前后.png'
-cells[-1]['attachments']={name:{'image/png':base64.b64encode((CH/name).read_bytes()).decode()}}
+cells[-1]['attachments']={name:{'image/png':base64.b64encode((CH/'图片'/name).read_bytes()).decode()}}
 cells[-1]['source']+=['\n![同一情绪句子的判断与参数调整](attachment:'+name+')\n']
 code('''情绪名称 = {0: "着急或失落", 1: "开心"}
 示例 = [("今天很开心", 1), ("我好着急", 0),

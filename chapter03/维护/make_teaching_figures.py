@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Circle
 
 CH=Path(__file__).resolve().parent.parent
-OUT=CH
+OUT=CH/'图片'
 OUT.mkdir(exist_ok=True)
 plt.rcParams.update({'font.sans-serif':['Microsoft YaHei'],'axes.unicode_minus':False,'font.size':13,'savefig.facecolor':'white'})
 INK='#292a42';PURPLE='#5c5abd';BLUE='#ebedfc';GREEN='#e7f4ee';RED='#fff0eb'
@@ -68,9 +68,9 @@ ax.text(8.9,1.35,'人给的标签：1＝开心\n预测0与标签1不一致',ha='
 ax.text(5.5,.1,'本图先只用两条词语线索和两类情绪，供实验一解释一次判断。',ha='center',fontsize=11.5,color='#53536c')
 save(fig,'08_神经元怎样判断.png')
 
-data=json.loads((CH/'初始模型.json').read_text(encoding='utf-8'))
+data=json.loads((CH/'NPC实验/初始模型.json').read_text(encoding='utf-8'))
 ns={}
-exec((CH/'情绪核心.py').read_text(encoding='utf-8'),ns)
+exec((CH/'NPC实验/情绪核心.py').read_text(encoding='utf-8'),ns)
 scores=ns['predict']('好开心呀',data['model'])['scores']
 fig,ax=canvas(10.5,6.4,12,6.5,'完整小网络：以训练后的“好开心呀”为例')
 ax.text(1.25,5.75,'① 输入层\n把字计数缩放后送入',ha='center',fontsize=13,color=INK)

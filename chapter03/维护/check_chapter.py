@@ -14,9 +14,9 @@ from PIL import Image
 import markdown
 
 CH=Path(__file__).resolve().parent.parent
-SOURCE=CH/'第03章_会学习的NPC.ipynb'
+SOURCE=CH/'Notebook/第03章_会学习的NPC.ipynb'
 nb=json.loads(SOURCE.read_text(encoding='utf-8'))
-lab=json.loads((CH/'第03章_分解实验.ipynb').read_text(encoding='utf-8'))
+lab=json.loads((CH/'NPC实验/第03章_分解实验.ipynb').read_text(encoding='utf-8'))
 codes=[c for c in nb['cells'] if c['cell_type']=='code']
 lab_codes=[c for c in lab['cells'] if c['cell_type']=='code']
 assert len(codes)==4
@@ -57,13 +57,13 @@ for cell in nb['cells']:
             data=base64.b64decode(value,validate=True)
             if mime=='image/svg+xml':ET.fromstring(data)
             else:Image.open(io.BytesIO(data)).verify()
-            if (CH/name).exists():assert data==(CH/name).read_bytes(),name
+            if (CH/'图片'/name).exists():assert data==(CH/'图片'/name).read_bytes(),name
             images+=1
     if cell['cell_type']=='markdown':
         for target in re.findall(r'!\[[^\]]*\]\(([^)]+)\)',text):
             if target.startswith('https://raw.githubusercontent.com/chengqian212/ai-npc-textbook/main/chapter03/'):
                 name=Path(unquote(urlparse(target).path)).name
-                image_file=CH/name
+                image_file=CH/'图片'/name
                 assert image_file.exists(),name
                 Image.open(image_file).verify()
                 github_images.append(target)

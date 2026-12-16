@@ -5,9 +5,9 @@ from PIL import Image
 import markdown
 
 P=Path(__file__).resolve().parent.parent
-source=P/'第02章_关键词NPC.ipynb'
+source=P/'Notebook/第02章_关键词NPC.ipynb'
 nb=json.loads(source.read_text(encoding='utf-8'))
-lab=json.loads((P/'第02章_分解实验.ipynb').read_text(encoding='utf-8'))
+lab=json.loads((P/'NPC实验/第02章_分解实验.ipynb').read_text(encoding='utf-8'))
 body='\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type']=='markdown')
 assert all(f'## 2.{i} ' in body for i in range(1,7))
 for phrase in ['我路过铁匠铺，现在想去旅馆','铁匠铺我已经去过了，旅馆怎么走','找不到旅馆，我好着急','终于找到旅馆了，真开心','同一份数据和分词结果']:

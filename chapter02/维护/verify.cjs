@@ -1,9 +1,9 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const here=__dirname,chapter=path.dirname(here),root=path.resolve(chapter,'../..');
 const engine=require('./keyword-engine.js');
-const config=JSON.parse(fs.readFileSync(path.join(chapter,'问答库.json'),'utf8'));
-const original=fs.readFileSync(path.join(root,'教材/chapter01/小智_规则版.html'),'utf8').replace(/\r\n/g,'\n');
-const built=fs.readFileSync(path.join(chapter,'小智_关键词版.html'),'utf8');
+const config=JSON.parse(fs.readFileSync(path.join(chapter,'NPC实验/问答库.json'),'utf8'));
+const original=fs.readFileSync(path.join(root,'教材/chapter01/NPC实验/小智_规则版.html'),'utf8').replace(/\r\n/g,'\n');
+const built=fs.readFileSync(path.join(chapter,'NPC实验/小智_关键词版.html'),'utf8');
 const expected=original.replaceAll("'singularity-xiaozhi-chapter1-v2'","'singularity-xiaozhi-chapter2-revisit-v1'");
 const embedded=JSON.parse(built.match(/\.srcdoc=(.*?);const INITIAL=/s)[1]);
 assert.equal(embedded,expected,'第一版完整作品须与原章一致，仅隔离保存空间');

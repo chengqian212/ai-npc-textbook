@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks');
-const dir=__dirname,lab=path.join(dir,'..');
+const dir=__dirname,lab=path.join(dir,'../NPC实验');
 const read=name=>JSON.parse(fs.readFileSync(path.join(lab,name),'utf8'));
 const context=vm.createContext({console});
 vm.runInContext(fs.readFileSync(path.join(dir,'keyword-engine.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'emotion-engine.js'),'utf8'),context);

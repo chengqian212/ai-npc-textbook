@@ -1,7 +1,8 @@
 """Check and publish 教材 itself, the only source tree and Git working directory.
 
-prepare/check are offline. publish commits and pushes; verify reads origin.
-No command creates a second working copy or downloads over local edits.
+prepare generates each chapter's requested three-file delivery directory.
+check is offline; publish commits and pushes; verify reads origin.
+There is one Git working tree, with classified primary sources and generated copies.
 """
 from pathlib import Path
 import argparse
@@ -9,6 +10,7 @@ import ast
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -62,16 +64,67 @@ def validate(inputs):
             text = '\n'.join(''.join(c['source']) for c in data['cells'] if c['cell_type'] == 'markdown')
         else:
             text = path.read_text(encoding='utf-8')
-        for link in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', text):
+        links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', text)
+        # Historical photo pairs use HTML img elements inside notebook Markdown.
+        links += re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', text, flags=re.I)
+        for link in links:
             target = linked_path(link, path)
             if target is not None:
                 assert target.exists(), f'Broken course link in {name}: {link}'
                 assert target.resolve().is_relative_to(REPO.resolve()), f'Link leaves repository: {name}: {link}'
 
 
+def package_plans():
+    plans = []
+    for chapter in sorted(REPO.glob('chapter[0-9][0-9]')):
+        notebooks = list((chapter / 'Notebook').glob('*.ipynb'))
+        works = list((chapter / 'NPC实验').glob('*.html'))
+        assert len(notebooks) == len(works) == 1, f'Expected one main notebook and one complete HTML: {chapter.name}'
+        guide = chapter / '教学文档/使用说明.md'
+        assert guide.is_file(), f'Missing primary guide: {guide}'
+        package = chapter / ('人工智能简史-' + chapter.name[-2:])
+        files = {p.name: p for p in [notebooks[0], works[0], guide]}
+        plans.append((package, files))
+    assert plans, 'No chapters found'
+    return plans
+
+
+def check_packages():
+    for package, files in package_plans():
+        assert package.is_dir(), f'Run prepare to generate {package.name}'
+        assert {p.name for p in package.iterdir()} == set(files), f'Expected exactly three delivery files: {package}'
+        for name, source in files.items():
+            assert (package / name).is_file() and (package / name).read_bytes() == source.read_bytes(), f'Stale delivery copy; run prepare: {package.name}/{name}'
+
+
+def generate_packages():
+    plans = package_plans()
+    # Inspect all destinations before changing any; preserve independent edits.
+    for package, files in plans:
+        if package.exists():
+            assert package.is_dir() and {p.name for p in package.iterdir()} <= set(files), f'Unexpected delivery content: {package}'
+        for name, source in files.items():
+            target = package / name
+            if not target.exists() or target.read_bytes() == source.read_bytes():
+                continue
+            key = target.relative_to(REPO).as_posix()
+            try:
+                committed = git('show', 'HEAD:' + key)
+            except subprocess.CalledProcessError:
+                raise RuntimeError(f'Untracked delivery file differs from primary source: {key}')
+            assert target.read_bytes().replace(b'\r\n', b'\n') == committed.replace(b'\r\n', b'\n'), f'Independent delivery edit; merge into primary source first: {key}'
+    for package, files in plans:
+        package.mkdir(exist_ok=True)
+        for name, source in files.items():
+            target = package / name
+            if not target.exists() or target.read_bytes() != source.read_bytes():
+                shutil.copyfile(source, target)
+
+
 def check(committed=False):
     inputs = manifest()
     validate(inputs)
+    check_packages()
     if committed:
         for name, path in inputs.items():
             assert git('show', 'HEAD:' + name) == path.read_bytes(), f'Uncommitted file: {name}'
@@ -80,13 +133,15 @@ def check(committed=False):
 
 
 def prepare():
-    inputs = check()
+    inputs = manifest()
     for name, path in inputs.items():
         if path.suffix in TEXT_SUFFIXES or name in ('.gitattributes', '.gitignore'):
             data = path.read_bytes()
             if b'\r\n' in data:
                 path.write_bytes(data.replace(b'\r\n', b'\n'))
-    print('Ready to commit directly; no mirror or delivery copy created.', flush=True)
+    generate_packages()
+    check()
+    print('Ready: three delivery files per chapter match the classified primary sources.', flush=True)
 
 
 def verify():

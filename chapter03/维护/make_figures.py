@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Circle
 
 CH=Path(__file__).resolve().parent.parent
-OUT=CH
+OUT=CH/'图片'
 OUT.mkdir(exist_ok=True)
 plt.rcParams.update({'font.sans-serif':['Microsoft YaHei'],'axes.unicode_minus':False,'font.size':12,'savefig.facecolor':'white'})
 PURPLE='#5c5abd'
@@ -37,7 +37,7 @@ fig.savefig(OUT/'01_回复流程.png',dpi=180);plt.close(fig)
 
 # 多层网络图由下方逐项教学图模块生成。
 
-history=json.loads((CH/'初始模型.json').read_text(encoding='utf-8'))['history']
+history=json.loads((CH/'NPC实验/初始模型.json').read_text(encoding='utf-8'))['history']
 x=[h['epoch'] for h in history]
 fig,axes=plt.subplots(1,2,figsize=(10,3.8),layout='constrained')
 axes[0].plot(x,[h['loss'] for h in history],marker='o',color=PURPLE,lw=2)

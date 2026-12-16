@@ -5,9 +5,9 @@ import json, re
 HERE=Path(__file__).resolve().parent
 CHAPTER=HERE.parent
 ROOT=CHAPTER.parent.parent
-OUT=CHAPTER
+OUT=CHAPTER/'NPC实验'
 OUT.mkdir(exist_ok=True)
-first=(ROOT/'教材/chapter01/小智_规则版.html').read_text(encoding='utf-8-sig')
+first=(ROOT/'教材/chapter01/NPC实验/小智_规则版.html').read_text(encoding='utf-8-sig')
 style=re.search(r'<style>(.*?)</style>',first,re.S)[1]
 # 只隔离本章内嵌第一版的保存空间；引擎、导入格式、原界面均不改变。
 first=first.replace("'singularity-xiaozhi-chapter1-v2'","'singularity-xiaozhi-chapter2-revisit-v1'")

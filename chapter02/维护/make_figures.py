@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 import json,sys
 HERE=Path(__file__).resolve().parent
 CH=HERE.parent
-sys.path.insert(0,str(CH))
+sys.path.insert(0,str(CH/'NPC实验'))
 from 关键词核心 import rank
 FONT='C:/Windows/Fonts/msyh.ttc'
 BOLD='C:/Windows/Fonts/msyhbd.ttc'
@@ -29,8 +29,8 @@ center(d,(900,475,550,85),'没有共同词／低于阈值／最高分并列 → 
 d.line((1308,403,1308,468),fill='#b48a4d',width=3)
 d.text((60,495),'问答库、词典与选择规则由人准备。',font=font(26),fill='#655d78')
 d.text((60,540),'词语权重根据当前问答库统计。',font=font(26),fill='#655d78')
-im.save(CH/'01_加权匹配流程.png')
-config=json.loads((CH/'问答库.json').read_text(encoding='utf-8'))
+im.save(CH/'图片/01_加权匹配流程.png')
+config=json.loads((CH/'NPC实验/问答库.json').read_text(encoding='utf-8'))
 tr=rank('请问溪桥镇的铁匠铺可以修理装备',config)
 terms={x['term']:x for x in tr['terms']}
 im,d=canvas('同一个词，为什么得到这样的分量','当前库有9条标准问题；下列三个词在本次输入中各出现1次')
@@ -41,5 +41,5 @@ for i,term in enumerate(['请问','铁匠铺','修理']):
     center(d,(x,330,430,50),f'出现在 {t["df"]} / 9 条问题中',28)
     center(d,(x,405,430,50),f'本句权重 {t["weight"]:.4f}',29,True)
 d.text((60,570),'“铁匠铺”和“请问”在这份库中同样常见；地点词不会自动获得更高权重。',font=font(25),fill='#655d78')
-im.save(CH/'02_词语权重对照.png')
+im.save(CH/'图片/02_词语权重对照.png')
 print('已生成两幅机制图，数字取自当前真实内核。')
