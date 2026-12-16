@@ -4,13 +4,17 @@
 
 教材用于奇点课堂。连接好了Notebook，单击代码单元，按 **Shift+Enter** 运行。配套HTML作品由课堂直接展示，学生不需要准备本地环境或启动服务。
 
+## 编写依据
+
+[完整课程大纲](课程大纲.md)保留八章逐节设计、依赖与当前进度；[统一编写约定](编写约定.md)维护最新要求；[组织思路（讨论稿）](组织思路（讨论稿）.md)保留最初结构来源，已标明历史身份。编写时以用户最新明确要求和统一约定为准。
+
 ## 当前教材
 
 [第1章 台词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E7%AC%AC01%E7%AB%A0_%E5%8F%B0%E8%AF%8DNPC.ipynb) · [完整HTML作品](https://chengqian212.github.io/ai-npc-textbook/chapter01/%E5%B0%8F%E6%99%BA_%E8%A7%84%E5%88%99%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter01/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
 
 第一章的四个代码格展示关键词判断、规则顺序、模板片段和默认回应。所有代码均可独立运行，学生不需要填写或修改程序。
 
-[chapter01目录](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)包含本章Notebook、HTML、图片、小镇设定、教学方案和参考材料。Notebook中的图片和作品入口统一使用本仓库链接。
+[chapter01目录](https://github.com/chengqian212/ai-npc-textbook/tree/main/chapter01)包含本章Notebook、HTML、图片、教学方案和参考材料；各章共用[小镇设定](公共素材/小镇设定.json)。Notebook中的图片和作品入口统一使用本仓库链接。
 
 [第2章 关键词NPC](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/%E7%AC%AC02%E7%AB%A0_%E5%85%B3%E9%94%AE%E8%AF%8DNPC.ipynb) · [双版本HTML作品](https://chengqian212.github.io/ai-npc-textbook/chapter02/%E5%B0%8F%E6%99%BA_%E5%85%B3%E9%94%AE%E8%AF%8D%E7%89%88.html) · [教师参考](https://github.com/chengqian212/ai-npc-textbook/blob/main/chapter02/%E6%95%99%E5%B8%88%E5%8F%82%E8%80%83.md)
 
