@@ -1,0 +1,16 @@
+# Local verification receipts and generated evidence
+/维护/
+**/维护/测试材料/
+**/维护/*.json
+!**/维护/evaluation.json
+**/维护/正文渲染核验.html
+**/维护/页面验收.jpg
+**/维护/运行与验收.md
+*.log
+
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+~$*

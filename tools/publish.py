@@ -1,152 +1,120 @@
-"""Publish the single 教材 source tree to the existing GitHub repository.
+"""Check and publish 教材 itself, the only source tree and Git working directory.
 
-prepare/check are offline. verify reads origin; publish commits and pushes.
-No command downloads remote files over the master source.
+prepare/check are offline. publish commits and pushes; verify reads origin.
+No command creates a second working copy or downloads over local edits.
 """
 from pathlib import Path
 import argparse
+import ast
 import hashlib
 import json
 import re
-import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
-from urllib.parse import quote
+from urllib.parse import unquote, urlsplit
 
-SOURCE = Path(__file__).resolve().parents[1]
-if SOURCE.name != '教材':
-    # The copy in Git仓库/tools is versioned for recovery, not a second master.
-    SOURCE = SOURCE.parent / '教材'
-REPO = SOURCE.parent / 'Git仓库'
+REPO = Path(__file__).resolve().parents[1]
 BASE = 'https://github.com/chengqian212/ai-npc-textbook'
+TEXT_SUFFIXES = {'.md', '.json', '.ipynb', '.py', '.js', '.cjs', '.css', '.html'}
 
 
 def git(*args):
     return subprocess.check_output(['git', '-C', str(REPO), *args], stderr=subprocess.PIPE)
 
 
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
-
-
 def manifest():
-    """Explicit public inputs; no maintenance logs, test exports or old packages."""
-    result = {}
-    for name in ('README.md', '课程大纲.md', '编写约定.md'):
-        result[name] = SOURCE / name
-    for number in (1, 2, 3):
-        chapter = SOURCE / f'第{number:02}章'
-        prefix = f'chapter{number:02}/'
-        for folder in ('Notebook', 'NPC实验', '教学文档', '图片'):
-            for path in sorted((chapter / folder).iterdir()):
-                if not path.is_file() or path.name == 'README.md':
-                    continue
-                if path.suffix.lower() not in ('.md', '.ipynb', '.html', '.py', '.json', '.png', '.jpg', '.jpeg', '.svg'):
-                    continue
-                key = prefix + path.name
-                if key in result:
-                    raise RuntimeError(f'Duplicate public path: {key}')
-                result[key] = path
-        result[prefix + 'README.md'] = chapter / 'README.md'
-        result[prefix + '小镇设定.json'] = SOURCE / '公共素材/小镇设定.json'
-    result['tools/publish.py'] = SOURCE / '维护/publish.py'
-    result['tools/同步说明.md'] = SOURCE / '维护/同步说明.md'
-    result['.gitattributes'] = SOURCE / '维护/发布属性.gitattributes'
-    for key, path in result.items():
-        if not path.is_file():
-            raise RuntimeError(f'Missing source for {key}: {path}')
-    return result
+    names = git('ls-files', '--cached', '--others', '--exclude-standard', '-z').decode('utf-8').split('\0')
+    return {name: REPO / name for name in sorted(set(names))
+            if name and (REPO / name).is_file()}
+
+
+def linked_path(link, source):
+    url = urlsplit(link)
+    if url.scheme in ('http', 'https'):
+        prefixes = {
+            'github.com': '/chengqian212/ai-npc-textbook/blob/main/',
+            'raw.githubusercontent.com': '/chengqian212/ai-npc-textbook/main/',
+            'chengqian212.github.io': '/ai-npc-textbook/',
+        }
+        prefix = prefixes.get(url.netloc)
+        if url.netloc == 'github.com' and url.path.startswith('/chengqian212/ai-npc-textbook/tree/main/'):
+            prefix = '/chengqian212/ai-npc-textbook/tree/main/'
+        if prefix and url.path.startswith(prefix):
+            return REPO / unquote(url.path[len(prefix):])
+        return None
+    if url.scheme or not url.path:
+        return None
+    return source.parent / unquote(url.path)
 
 
 def validate(inputs):
-    reverse = {p.resolve(): key for key, p in inputs.items()}
-    for key, path in inputs.items():
+    for name, path in inputs.items():
+        if path.suffix == '.py':
+            ast.parse(path.read_text(encoding='utf-8-sig'), filename=name)
         if path.suffix in ('.json', '.ipynb'):
             data = json.loads(path.read_text(encoding='utf-8'))
             if path.suffix == '.ipynb':
-                assert data['nbformat'] == 4 and isinstance(data['cells'], list), key
-        if path.suffix not in ('.md', '.ipynb'):
+                assert data['nbformat'] == 4 and isinstance(data['cells'], list), name
+        if path.suffix not in ('.md', '.ipynb') or '维护' in path.relative_to(REPO).parts:
             continue
         if path.suffix == '.ipynb':
             text = '\n'.join(''.join(c['source']) for c in data['cells'] if c['cell_type'] == 'markdown')
         else:
             text = path.read_text(encoding='utf-8')
-        if key.startswith('tools/'):
-            continue
         for link in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', text):
-            link = link.split('#', 1)[0]
-            if not link or link.startswith(('https:', 'http:', 'mailto:', 'data:', 'attachment:')):
-                continue
-            target = (path.parent / link).resolve()
-            # Public documents must retain valid paths in the flat chapter layout.
-            public_target = (REPO / Path(key).parent / link).resolve()
-            expected = reverse.get(target)
-            if expected is None or public_target != (REPO / expected).resolve():
-                raise RuntimeError(f'Public link needs an online URL: {key}: {link}')
+            target = linked_path(link, path)
+            if target is not None:
+                assert target.exists(), f'Broken course link in {name}: {link}'
+                assert target.resolve().is_relative_to(REPO.resolve()), f'Link leaves repository: {name}: {link}'
+
+
+def check(committed=False):
+    inputs = manifest()
+    validate(inputs)
+    if committed:
+        for name, path in inputs.items():
+            assert git('show', 'HEAD:' + name) == path.read_bytes(), f'Uncommitted file: {name}'
+    print(f'Checked {len(inputs)} files in the single textbook repository.', flush=True)
+    return inputs
 
 
 def prepare():
-    inputs = manifest()
-    validate(inputs)
-    # Check all files first, so a conflicting independent edit never gets overwritten.
-    for key, path in inputs.items():
-        target = REPO / key
-        if not target.exists() or target.read_bytes() == path.read_bytes():
-            continue
-        try:
-            committed = git('show', 'HEAD:' + key)
-        except subprocess.CalledProcessError:
-            raise RuntimeError(f'Untracked repository file conflicts with master: {key}')
-        if target.read_bytes().replace(b'\r\n', b'\n') != committed.replace(b'\r\n', b'\n'):
-            raise RuntimeError(f'Independent repository edit; reconcile into 教材 first: {key}')
-    for key, path in inputs.items():
-        target = REPO / key
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists() or target.read_bytes() != path.read_bytes():
-            shutil.copyfile(path, target)
-    check(inputs)
-    return inputs
-
-
-def check(inputs=None, committed=False):
-    inputs = inputs or manifest()
-    validate(inputs)
-    for key, path in inputs.items():
-        data = path.read_bytes()
-        assert (REPO / key).read_bytes() == data, f'Master/repository mismatch: {key}'
-        if committed:
-            assert git('show', 'HEAD:' + key) == data, f'Uncommitted source: {key}'
-    print(f'Checked {len(inputs)} public files against 教材.', flush=True)
-    return inputs
+    inputs = check()
+    for name, path in inputs.items():
+        if path.suffix in TEXT_SUFFIXES or name in ('.gitattributes', '.gitignore'):
+            data = path.read_bytes()
+            if b'\r\n' in data:
+                path.write_bytes(data.replace(b'\r\n', b'\n'))
+    print('Ready to commit directly; no mirror or delivery copy created.', flush=True)
 
 
 def verify():
+    assert not git('status', '--porcelain').strip(), 'Repository has uncommitted changes'
     inputs = check(committed=True)
     head = git('rev-parse', 'HEAD').decode().strip()
     remote = git('ls-remote', 'origin', 'refs/heads/main').decode().split()[0]
     assert head == remote, f'GitHub main differs: local {head}, remote {remote}'
-    assert not git('status', '--porcelain').strip(), 'Repository has uncommitted changes'
     record = {
         'verified_at': datetime.now(timezone.utc).isoformat(),
         'repository': BASE, 'branch': 'main', 'commit': head,
-        'status': 'source_repository_and_github_match',
-        'method': 'Exact source/worktree/HEAD bytes and live origin main commit comparison',
+        'status': 'single_worktree_and_github_match',
+        'method': 'Every versioned file matches HEAD byte for byte; live origin main matches HEAD',
         'pages': 'Not checked by this command; GitHub Pages builds asynchronously.',
-        'files': {key: {'source': str(path.relative_to(SOURCE)), 'sha256': sha(path.read_bytes())}
-                  for key, path in sorted(inputs.items())},
+        'files': {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in inputs.items()},
     }
-    (SOURCE / '维护/同步验收.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report_path = REPO / '维护/同步验收.json'
+    report_path.parent.mkdir(exist_ok=True)
+    report_path.write_bytes((json.dumps(record, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
     print(f'GitHub main verified: {head}', flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('prepare', 'check', 'verify', 'publish'))
-    parser.add_argument('--message', default='Sync textbook from the single local master')
+    parser.add_argument('--message', default='Update textbook')
     args = parser.parse_args()
-    if not (REPO / '.git').exists():
-        raise RuntimeError(f'Existing repository required: {REPO}')
+    assert (REPO / '.git').exists(), f'Existing Git history required: {REPO}'
     if args.action == 'prepare':
         prepare()
     elif args.action == 'check':
@@ -156,13 +124,10 @@ def main():
     else:
         assert git('symbolic-ref', '--short', 'HEAD').decode().strip() == 'main', 'Publish from main only'
         git('fetch', 'origin', 'main')
-        # Do not merge or overwrite remote work automatically.
+        # Never overwrite remote work or merge conflicts automatically.
         git('merge-base', '--is-ancestor', 'origin/main', 'HEAD')
-        inputs = prepare()
-        allowed = set(inputs)
-        changes = git('status', '--porcelain', '-z', '--untracked-files=all').decode('utf-8').split('\0')
-        assert all(row[3:] in allowed for row in changes if row), 'Unexpected repository changes; inspect before publishing'
-        git('add', '--', *inputs)
+        prepare()
+        git('add', '-A', '--', '.')
         if git('diff', '--cached', '--name-only').strip():
             git('commit', '-m', args.message)
         git('push', 'origin', 'HEAD:main')
@@ -172,7 +137,7 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (AssertionError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (AssertionError, RuntimeError, SyntaxError, ValueError, subprocess.CalledProcessError) as exc:
         print(f'Stopped: {exc}', file=sys.stderr)
         if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
             print(exc.stderr.decode('utf-8', errors='replace'), file=sys.stderr)
