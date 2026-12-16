@@ -52,7 +52,7 @@ for c in nb['cells']:
     if c['cell_type']=='markdown':
         for key,assets in c.get('attachments',{}).items():
             for mime,value in assets.items():text=text.replace('attachment:'+key,'data:'+mime+';base64,'+value)
-        parts.append('<section class="markdown">'+markdown.markdown(text,extensions=['tables','fenced_code','sane_lists','toc'])+'</section>')
+        parts.append('<section class="markdown">'+markdown.markdown(text,extensions=['tables','fenced_code','sane_lists','toc','md_in_html'])+'</section>')
     else:
         block='<pre class="code"><code>'+html.escape(text)+'</code></pre>'
         if c.get('metadata',{}).get('jupyter',{}).get('source_hidden'):block='<details><summary>准备好的完整计算工具（展开查看）</summary>'+block+'</details>'
