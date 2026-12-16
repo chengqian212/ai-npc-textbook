@@ -1,6 +1,6 @@
 'use strict';
 const byId=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
-const STORE='xiaozhi-chapter2-tfidf-v1';
+const STORE='xiaozhi-chapter2-tfidf-10qa-v2';
 let doc2={format:'xiaozhi-keywords',version:1,kernel:'chapter2-tfidf-v1',draft:clone(INITIAL),snapshots:[]};
 let selection='draft', turns=[], persist=true, active='v1';
 function checkedDoc(v){

@@ -22,7 +22,8 @@ initial={'town':'溪桥镇','npc_name':'小智','threshold':0.22,'qa':[
  {'question':'公告栏有什么任务 怎么领取送信任务','answer':town['tasks'][0]['description']+'要先到公告栏领取信件；我这里只介绍任务，没有替你领取。'},
  {'question':'铁匠铺几点营业','answer':'铁匠铺每天九点到十八点营业。'},
  {'question':'旅馆几点开放','answer':'旅馆全天开放。'},
- {'question':'你好小智','answer':'你好，欢迎来到溪桥镇！'}
+ {'question':'你好小智','answer':'你好，欢迎来到溪桥镇！'},
+ {'question':'我路过铁匠铺，现在想去旅馆','answer':inn['route']}
 ]}
 (OUT/'问答库.json').write_text(json.dumps(initial,ensure_ascii=False,indent=2),encoding='utf-8')
 engine=(HERE/'keyword-engine.js').read_text(encoding='utf-8')
